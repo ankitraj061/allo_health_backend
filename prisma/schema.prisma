@@ -1,0 +1,139 @@
+// schema.prisma
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+
+// Patients
+model Patient {
+  id          Int        @id @default(autoincrement())
+  name        String
+  age         Int
+  gender      String
+  phone       String
+  diseaseType DiseaseType
+  appointments Appointment[]
+  queues       Queue[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+// Doctors
+model Doctor {
+  id             Int                  @id @default(autoincrement())
+  name           String
+  specialization DiseaseType
+  gender         String
+  location       String
+  timePerPatient Int        @default(15) // minutes per patient
+  workingDays    DoctorWorkingDay[]
+  appointments   Appointment[]
+  queues         Queue[]
+  leaves         DoctorLeave[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+// Working days and break info
+model DoctorWorkingDay {
+  id         Int       @id @default(autoincrement())
+  doctor     Doctor    @relation(fields: [doctorId], references: [id])
+  doctorId   Int
+  dayOfWeek  String    // "Mon", "Tue", etc.
+  startTime  String    // e.g., "09:00"
+  endTime    String    // e.g., "17:00"
+  breakStart String?   // optional e.g., "13:00"
+  breakEnd   String?   // optional e.g., "14:00"
+}
+
+// Leaves
+model DoctorLeave {
+  id        Int       @id @default(autoincrement())
+  doctor    Doctor    @relation(fields: [doctorId], references: [id])
+  doctorId  Int
+  leaveDate DateTime
+  reason    String?
+}
+
+// Appointments
+model Appointment {
+  id          Int       @id @default(autoincrement())
+  patient     Patient   @relation(fields: [patientId], references: [id])
+  patientId   Int
+  doctor      Doctor    @relation(fields: [doctorId], references: [id])
+  doctorId    Int
+  dateTime    DateTime
+  status      AppointmentStatus @default(BOOKED) // booked, in_progress, completed, cancelled, no_show
+  queue       Queue?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+// Queue for real-time tracking
+model Queue {
+  id            Int        @id @default(autoincrement())
+  patient       Patient    @relation(fields: [patientId], references: [id])
+  patientId     Int
+  doctor        Doctor     @relation(fields: [doctorId], references: [id])
+  doctorId      Int
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+  appointmentId Int? @unique
+  status        QueueStatus @default(WAITING) // waiting, with_doctor, completed, skipped
+  priorityLevel PriorityLevel @default(NORMAL) // normal, urgent, VIP
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+// Front Desk Staff
+model FrontDeskStaff {
+  id        Int       @id @default(autoincrement())
+  name      String
+  username  String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+// Enum types
+enum DiseaseType {
+  GENERAL
+  PEDIATRICS
+  ORTHOPEDICS
+  DERMATOLOGY
+  ENT
+  GYNECOLOGY
+  CARDIOLOGY
+  NEUROLOGY
+  OPHTHALMOLOGY
+  DENTISTRY
+  EMERGENCY
+}
+
+enum AppointmentStatus {
+  BOOKED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum QueueStatus {
+  WAITING
+  WITH_DOCTOR
+  COMPLETED
+  SKIPPED
+}
+
+enum PriorityLevel {
+  NORMAL
+  URGENT
+}
+
+
