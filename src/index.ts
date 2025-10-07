@@ -20,9 +20,11 @@ import queueUtilityRoutes from "./routes/queueUtility.route.js";
 const app = express()
 const PORT = process.env.PORT || 4000;
 
-app.use(cors({ origin: process.env.ORIGIN,
-    credentials: true,
- }));
+app.use(cors({
+  origin: [process.env.ORIGIN || 'http://localhost:3000', 'https://ankitraj.fun'],
+  credentials: true
+}));
+
 app.use(cookieParser());
 
 app.use(express.json());
