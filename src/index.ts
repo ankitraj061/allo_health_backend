@@ -21,7 +21,7 @@ const app = express()
 const PORT = process.env.PORT || 4000;
 
 app.use(cors({
-  origin: [process.env.ORIGIN || 'http://localhost:3000', 'https://ankitraj.fun'],
+  origin: [process.env.ORIGIN || 'https://localhost:3000', 'https://ankitraj.fun','https://www.ankitraj.fun'],
   credentials: true
 }));
 
